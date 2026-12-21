@@ -13,6 +13,9 @@ Check in order:
 2. Look for download or error messages; the first download requires internet
 3. If using a ChatGPT plan, confirm you completed sign-in on the same computer
 4. If using an API key, confirm the key shows as saved
+5. Confirm the engine can run on this computer: Pi on Windows needs the one-time security setup first (**Settings > Integrations & security > Set up or repair security**); Claude Code is currently offered on macOS only (preview), after you install and sign in to the official Claude Code
+
+For other cases, see the engine troubleshooting in [section 3 of the guide](/en/archigent/guide#section-3).
 
 ### Cannot generate images (Render, Lighting, Facade study)
 
@@ -47,6 +50,7 @@ The ArchiLAW knowledge base updates automatically every day. However, there is t
 | Snapshot rejected | Pairing may have expired, image too large, or not a PNG/JPEG snapshot. Re-pair or import manually |
 | Pairing code expired | Use a new code within five minutes |
 | Archigent restarted | Local address changes; reconnect |
+| After an upgrade, the 3D push or schedule reading does not work | Close SketchUp and Revit, choose **Install plug-ins** in Settings, then reopen them |
 
 If the plug-in is not working, export a PNG/JPEG view from Revit or SketchUp and use Archigent's **Import image** button.
 
@@ -58,12 +62,13 @@ First draw the title block area and confirm the masked pages in **Review before 
 
 - Existing daylight in the render (sunlit patches) will faintly remain after conversion to nighttime lighting; renders without direct sunlight work best
 - Lighting simulation is a visual result and does not include illuminance values. For illuminance calculations, use DIALux or Relux
+- A result marked **This result does not match the lighting plan** has a missing light or light outside the calibrated fixture regions; select **Regenerate**. Without calibration, light positions cannot be guaranteed to match the plan
 
 ## Privacy and Security
 
 ### Where is data stored?
 
-- Project records, conversations, and documents are stored locally in `archigen.sqlite`
+- Project records, conversations, project memories, and documents are stored locally in `archigen.sqlite`
 - Agent working files are in `projects/<id>/workspace/`
 - Desktop API keys are encrypted via the operating system credential service
 - Browser canvas history and some web settings stay in that browser
@@ -72,25 +77,33 @@ First draw the title block area and confirm the masked pages in **Review before 
 ### What data is sent to external services?
 
 - AI queries and conversation content are sent to your chosen AI provider
+- Attached images and 3D captures go to the Agent as they are. **Image masking (privacy)** is one setting per project, off by default for new and existing projects; turn it on in the project settings when title blocks must be masked
+- Text from reference folders reaches the Agent without personal-data masking; review sensitive files before linking them
+- File paths on your computer are masked as `[path]` in content read from Revit, SketchUp, CAD and IFC files and in Sheet check results sent to the Agent
 - Render, Lighting, and similar features send images to the AI service
-- Sheets are sent masked by default; "Send unmasked sheets" is a per-project setting, and changes and every send are logged
+- Sheet check visual checks are sent masked by default; "Send unmasked sheets" is a per-project setting, and changes and every send are logged
 - ArchiLAW queries are sent to the ArchiLAW server
-- Every send has an approval step, and every image send is logged
+- The Agent's external lookups and model actions show an approval card first; with an auto mode or Autopilot, some actions are approved automatically within the limits you set. Every image send is logged
 
 ### Can I use it on a company computer?
 
-Yes. Archigent does not require administrator privileges to install, and data is stored locally. Back up your original drawings separately.
+Yes. Archigent does not require administrator privileges to install, and data is stored locally. Back up your original drawings separately. On Windows, the one-time security setup that gives the Agent full sandbox protection and the Pi engine asks you to approve an administrator prompt.
+
+### Which files on my computer can the Agent read?
+
+On macOS, the Agent's commands (Codex, Claude Code and Pi) run in a sandbox that reads only the project workspace, the app's own files and the system files the tools need; your home folder, other users' folders, external and network disks and other apps cannot be opened or listed. One limit remains: a command that already knows a folder's exact path can learn that it exists and see its size, modification time and owner, but cannot see the names of the files inside or open them. See [section 7 of the guide](/en/archigent/guide#section-7).
 
 ## Reporting Issues
 
-When reporting a bug, use the **Logs** panel at the bottom to copy masked error messages. Please provide:
+When something goes wrong, report it from inside Archigent: select **Report a problem** in the header, or choose **Help > Report a Problem** in the menu bar. Please write:
 
-- Application version and OS version
-- Selected provider and model
-- Whether masking or reference images were used
-- Steps to reproduce
+- What happened
+- The steps you took (steps to reproduce)
+- What you expected to see
 
-Do not include API keys, pairing codes, client names, or private drawings in screenshots or messages.
+If needed, add a capture of the Archigent window or a PNG/JPEG screenshot. Select **Preview** to check the content, then **Send**; the app shows a report number to quote if you add details later. A report automatically includes the Archigent and plug-in versions, the operating system and the screen you were on; drawings, project content, Agent conversations and keys are never added automatically. Recent log entries are kept only while Archigent stays open, so report before you quit the app.
+
+A screenshot is sent as it is, without masking, and names cannot be detected. Do not include API keys, pairing codes, client names, or private drawings in screenshots or descriptions. See [section 7 of the guide](/en/archigent/guide#section-7).
 
 ## Specialized Model
 

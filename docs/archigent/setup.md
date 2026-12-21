@@ -83,6 +83,13 @@ Archigent 在三個地方使用 AI 服務：**文字功能**（助理、提示�
 
 在「設定 > Agent」中，「預設執行引擎」可選擇 Codex（ChatGPT 方案或 OpenAI）、Pi（多家 API 供應商）或 Claude Code（透過本機安裝的官方 Claude Code 使用 Claude 訂閱）。在「服務供應商選擇」分別選擇文字功能與 Agent 的服務供應商。文字功能支援 ChatGPT 方案、OpenAI 金鑰、Gemini 金鑰與 OpenAI 相容端點。Agent 支援 ChatGPT 方案、OpenAI 金鑰，以及支援 Responses API 的相容端點。若要使用 ChatGPT 方案，請先在 ChatGPT 區塊登入。Gemini 與僅支援聊天的端點無法執行 Agent。使用相容端點時，請輸入基底網址與模型，並可選擇輸入 API 金鑰。金鑰欄只會顯示「金鑰已儲存」，不會顯示金鑰內容；可選擇「取代」或「清除金鑰」後儲存。網址須使用 HTTPS，只有 `127.0.0.1` 等明確的本機迴圈位址可使用 HTTP。影像生成仍使用下方的 Gemini 或 OpenAI 設定。
 
+#### 各作業系統可用的執行引擎
+
+- **macOS**：Codex、Pi 與 Claude Code（預覽）。
+- **Windows**：Codex 與 Pi。完成一次性安全設定，或在「Windows Agent 的保護有限」卡片選擇「我瞭解風險，繼續使用」後，即可使用 Codex。要取得完整保護並使用 Pi，請開啟「設定 > 整合與安全」，選取「設定或修復安全保護」並同意系統管理員提示。Windows 目前不提供 Claude Code。
+
+Claude Code 與 Pi 的設定步驟見[使用指南第 3 章](/archigent/guide#section-3)。
+
 #### 影像產生
 
 使用「渲染」、「燈光」或「立面研究」時，須在設定中提供 Gemini 或 OpenAI API 金鑰。ChatGPT 方案不包含影像產生。
@@ -108,4 +115,10 @@ Archigent 在三個地方使用 AI 服務：**文字功能**（助理、提示�
 
 ## 更新
 
-測試版更新由專案團隊通知，下載新版本覆蓋安裝即可。更新改變 Agent 的工具後，較舊的對話不會自動接續，開啟時會提示你開始新對話。
+測試版更新由專案團隊通知，下載新版本覆蓋安裝即可：
+
+- **Mac**：解壓縮後把 **Archigent.app** 移到「應用程式」，取代舊版。專案、設定與金鑰都會保留
+- **Windows**：直接執行新的安裝檔，會取代舊版
+- **外掛**：先關閉 SketchUp 與 Revit，在「設定」按「安裝外掛程式」，再重新開啟。0.3.21 起，3D 推送、完整讀取與明細表都需要新版的外掛
+
+更新改變 Agent 的工具後，較舊的對話不會自動接續，開啟時會提示你開始新對話。
