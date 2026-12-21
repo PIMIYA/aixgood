@@ -190,6 +190,9 @@ What you select in a sketch, a CAD drawing or the 3D model can be the subject of
 - **Quick question** can also move out: choose **Open Quick question in its own window**. Its window shows its own state and the Agent's (for example **Agent · Needs you**) and **Show the Agent** when something waits for you.
 - On a smaller screen the side panel's message area stays small; move the Agent to its own window for more room.
 
+![The Agent in its own window beside the main window: the status line under the messages and one message under Waiting messages](../../archigent/images/18-agent-window.png)
+
+*The Agent in its own window beside the main window: the status line under the messages and one message under Waiting messages*
 
 ### Project conversations and memory
 
@@ -373,6 +376,9 @@ Keep the light to the plan's fixtures:
 3. Select **Confirm regions**. Generated light is then limited to the regions of enabled fixtures. Remove painted region edits first; the two cannot be combined.
 4. A result with a missing light, or light outside those regions, is marked **This result does not match the lighting plan** and is shown as a preview only. Select **Regenerate** to try again. Without calibration, the panel says light positions cannot be guaranteed to match the plan.
 
+![Lighting: Calibrate fixture light regions with one suggested box per fixture on a synthetic render](../../archigent/images/19-lighting-calibration.png)
+
+*Lighting: Calibrate fixture light regions with one suggested box per fixture on a synthetic render*
 
 Compare lighting schemes:
 1. After the crop is confirmed and the camera is aimed, the fixtures in view are placed on the plan automatically. The panel shows how many; labels whose fixture variant is unclear are counted so you can add them yourself.
@@ -477,7 +483,6 @@ Once the project has a building file (from a sketch reading, a CAD import, a des
 
 ![The Model stage: 3D preview, parameters and exports (synthetic sample project)](../../archigent/images/17-model-stage.png)
 
-
 - **3D preview:** drag to orbit, scroll to zoom. Walls are mitred at corners, doors and windows are cut through, slabs follow the rooms and run under the exterior walls to their outer faces, stairs rise between levels (with a landing between runs), and roofs can be flat with a parapet, gable, hip or shed; under gable and shed roofs the exterior walls are filled up to the roof. If this computer cannot use WebGL, the preview says so, and the parameters and exports still work.
 - **View controls:** axonometric, plan and the four elevations, **Orthographic** or **Perspective**, **Zoom to fit**, **Single** or **Quad** view, **Display style** (**Solid**, **Wireframe**, **Hidden line**, **White model**), **Section** (horizontal plane, along X or Y, or a section box), **Floor explode** and the storeys to show. **Dimensions** (orthographic views only), **Measure** and **Model metrics** (floor areas, height, volume and, with site values from the Sketch stage, building coverage and floor area ratio) help you check the model. **Save as default view** keeps the camera; under **More**, **Open 3D view in a window** opens the preview in its own window.
 - **Parameters:** change storey heights (the levels above move with them), wall thickness by kind, roof slope or parapet height, and grid positions. Walls and columns placed on grids move with their grid. **Apply** saves a new revision of the building file; the preview and the exports follow it. The Agent can propose the same kinds of change; you approve them as usual.
@@ -504,6 +509,9 @@ Every **Apply**, approved Agent change and form edit saves a new revision; the c
 3. Select **Go back to this revision**. The confirmation lists what changes from the current revision. **Go back to revision N** saves a new revision with the same content; no revision is deleted.
 4. SketchUp and Revit pushes and drawing sets made from later revisions are marked **Out of date**. Nothing is pushed or exported again automatically; do that when you are ready.
 
+![Model stage: an earlier revision in read-only preview, with the Go back to revision confirmation in Revision history](../../archigent/images/20-model-revision-history.png)
+
+*Model stage: an earlier revision in read-only preview, with the Go back to revision confirmation in Revision history*
 
 #### Design variants
 
@@ -513,6 +521,9 @@ Ask the Agent to propose design variants (for example two or three options for t
 - **Preview variant** shows a variant in the 3D preview, read only.
 - **Choose this one** puts a request to adopt it in the message box; send it. The approval card **Choose variant** shows the changes from the current revision and the comparison figures; after you approve, it is saved as a new revision. **Discard variant** and **Discard set** remove what you do not need.
 
+![Model stage: three design variants with thumbnails and the Variant comparison table (synthetic sample project)](../../archigent/images/21-model-variants.png)
+
+*Model stage: three design variants with thumbnails and the Variant comparison table (synthetic sample project)*
 
 #### Capture the view as a sketch
 
