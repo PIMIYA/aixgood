@@ -36,6 +36,8 @@ Screenshots show the Traditional Chinese interface with a fictional sample proje
 
 Open the desktop app, or ask your administrator for the local web address. Use the header language switch for English or Traditional Chinese. Open **Settings**. For a ChatGPT Plus or Pro account, choose **ChatGPT > Continue with ChatGPT**; finish sign-in in the system browser on this same computer and return to the app. Check that Settings says you are signed in. Sign out there when needed. A remote or shared server cannot use this sign-in.
 
+Agent approvals, Agent questions, Autopilot and every other change need the desktop app. The local web server refuses them by default and is read-only for project work. A developer can enable them for development and test previews with `ARCHIGEN_WEB_CONSENT=1`; that gives up the desktop app's protection that no Agent process can ever confirm its own request, so do not use it for project work.
+
 ![Settings > Accounts & API: subscription sign-in and API keys](../../archigent/images/03-settings-accounts.png)
 
 *Settings > Accounts & API: subscription sign-in and API keys*
@@ -127,6 +129,7 @@ The image-model list in **Settings > Images & drawings** is fetched from your Ge
 1. On **Home**, type a project name under **Project name** and select **Create project**. Existing projects are listed below; select one to open it.
 2. The project opens on its first stage. The left column lists the seven stages (Sketch, CAD, Model, Sheets, Quantities and cost, Render, Lighting). A stage status is only a guide; you can open any stage at any time.
 3. The centre shows the stage's files or tool. The right column is the **Agent panel**, with the tabs **Agent** and **Quick question**.
+4. To rename a project, select **Rename** under it on Home, or in **Project settings**, then **Save name**. Stored files and folders are not affected. If the title block uses a short display name, it keeps showing that name; choose **Use new name on title blocks** to change it as well.
 
 ![Project workbench: stages on the left, the current stage in the centre, the Agent panel on the right](../../archigent/images/05-project-workbench.png)
 
@@ -135,32 +138,64 @@ The image-model list in **Settings > Images & drawings** is fetched from your Ge
 ### Run the Agent
 
 1. Check the engine and account at the top of the Agent panel (for example `CODEX · CHATGPT：已登入`). To use another engine, see section 3.
-2. Select **Start Agent**. On first use the engine is downloaded and verified; wait for the progress indicator.
+2. Select **Start Agent**. On first use the engine is downloaded and verified; wait for the progress indicator. While it starts, the panel shows the current step and the time elapsed (for example **Starting the Agent: opening the conversation**); **Cancel start** stops it.
 3. Select one of the **Suggested steps** to put a request in the message box, or type your own. Suggestions never send by themselves. Edit the text, then select **Send**.
 4. Watch the plan and the **Activity log**. When the Agent needs your decision, an approval card or a question appears in the panel (see section 4).
 5. **Interrupt** stops the current turn; **Stop** ends the Agent session. The Agent also stops by itself after 15 minutes without activity.
 
 Every turn, the Agent receives the current stage's guidance, your project rules and the project settings.
 
+The message box stays at the bottom of the Agent panel while the transcript scrolls above it. **Tools and settings** starts collapsed and contains sections for model connections, suggested steps, saved prompts and project rules. When you open the Agent panel, the last conversation is shown even before the Agent starts. During a conversation, **Project conversations** and **Last progress** fold into one line; select it to open them. Dismiss the compact last-progress card after reading it and reopen **Last progress** whenever needed. The panel remembers which sections you open.
+
+### While the Agent works
+
+- **Status line:** the bottom of the message list shows what the Agent is doing now, in the same words as the Activity log (for example **Now: Run command: ...**), with the elapsed time. While approvals or questions wait for you, it shows **Waiting for you** and their number. With no update for over 60 seconds, the panel says the step may be stalled; choose **Keep waiting** or **Interrupt**.
+- **Write the next message:** you can type while the Agent works and choose **Send after this turn**. The message appears under **Waiting messages** and is sent when the current turn ends, only into the conversation it was written in. **Send now** stops the current turn and sends the waiting messages at once; **Remove** takes one out.
+- After **Stop**, waiting messages are not sent. They stay under **Kept after the Agent stopped**; use **Put back in the message box** to send one later. Attachments of such a message must be attached again.
+
 ### Agent controls
 
 Select the sliders button (**Agent controls**) at the top of the Agent panel to show these controls:
 
 - **Agent engine**: the engine this project uses (change it in Settings, see section 3).
-- **Model** and **Reasoning effort**: available after the Agent starts. A compatible endpoint fixes the model.
-- **Auto mode**: **Ask every time** (default); **Auto: low risk** approves creating and editing the Agent's own Revit and SketchUp elements without a card; **Auto: full** also approves exports and project rules. Custom C# or Ruby, ArchiLAW queries, paid image generation, deletion and Codex commands outside its sandbox always ask. At most 20 actions per turn are approved automatically, and each appears in the activity log as *Auto-approved*.
+- **Model** and **Reasoning effort**: available after the Agent starts. A compatible endpoint fixes the model. For Codex and Pi, the model menu asks your account which models are available now; **Check models** asks again. A newer model that this version's engine does not support yet is shown disabled (**On your account, needs an Archigent update**). For Claude Code, after the first turn the aliases show the model they resolve to, for example `sonnet (<model name>)`.
+- **Auto mode**: **Ask every time** (default); **Auto: low risk** approves creating and editing the Agent's own Revit and SketchUp elements without a card; **Auto: full** also approves exports and project rules. With these two levels, custom C# or Ruby, ArchiLAW queries, paid image generation, deletion and Codex commands outside its sandbox always ask, and at most 20 actions per turn are approved automatically; and each appears in the activity log as *Auto-approved*. **Autopilot** (after the Agent starts) asks you to confirm a duration, a paid image budget and a per-turn limit first; it also allows deleting the Agent's own Revit or SketchUp elements, read-only ArchiLAW lookups and paid images within the budget. C# or Ruby code, permission requests and questions still ask. **Stop Autopilot** ends it.
 - **Plan first**: the Agent proposes a plan without changing anything; select **Run the plan** to carry it out.
 - **Conversation**: earlier conversations of this engine (the most recent one continues when the Agent starts) and **+ New conversation**. An older conversation started with earlier tools shows a notice to start a new one.
 
 ### Attach files, saved prompts and notifications
 
-- **Attach** (or drop files on the message box) adds PNG, JPEG or PDF files, up to 15 MB each and 10 per message, to the project folder. Images are sent to the model only when the project allows unmasked sending, and each such send is recorded; PDFs are referred to by name only.
+- **Attach** (or drop files on the message box) adds PNG, JPEG or PDF files, up to 15 MB each and 10 per message, to the project folder. Images go to the Agent as they are, and each send is recorded. If **Image masking (privacy)** is on for the project (section 4), some attached images are saved in the project folder but not sent to the Agent; captures of the 3D view are still sent. PDFs are referred to by name only.
+- **Reference files:** choose **Add reference** beside the message box. Choose **Copy** or **Link**, then **Choose file** or **Choose folder**, check the name and size under **Review selection**, and confirm with **Copy into project** or **Link on this machine**. Linked items are listed under **Linked references**; when one is moved or changed, choose **Relink**. The Agent can read plain UTF-8 text, PDF page text, and text extracted from DOCX, XLSX and PPTX files in those folders; a single DOCX, XLSX or PPTX file cannot be added on its own yet, so add the folder that holds it. This reference text and search excerpts are sent to the Agent without personal-data masking, regardless of the image-masking setting (user-approved privacy decision, 2026-11-24). Review sensitive reference files before linking them; image reads still follow the project image-masking setting.
+- **Code books and office library:** in **Project settings**, **Code books** are stored once in the app library, and each project chooses with **Use in this project** which books the Agent may read. The **Office library** works the same way: add files with **Add office file**, then turn on **Use office library** for each project that should use it.
 - **Saved prompts** are shared by the whole office: type a message and choose **Save message as prompt**; click a prompt to insert it.
 - **Settings > General > Notifications** shows a desktop notification when the Agent finishes or needs approval while Archigent is in the background. It never includes message content.
 
 ![Agent panel with Agent controls open: engine, model, reasoning effort, auto mode, conversation, Plan first and project rules](../../archigent/images/06-agent-panel.png)
 
 *Agent panel with Agent controls open: engine, model, reasoning effort, auto mode, conversation, Plan first and project rules*
+
+### Selections as Agent references
+
+What you select in a sketch, a CAD drawing or the 3D model can be the subject of your next message:
+
+1. Choose **Select** (in the Sketch stage it is a tab under **Manual adjustments**), then click elements; Shift-drag to box-select a region.
+2. Check the selection line (for example **Selected: wall, door (1F)**), then choose **Ask the Agent about this**.
+3. The selection appears under **References for the next message** above the message box, at most 10 per message. Select a reference to show it in its view again, or remove it.
+4. If the sketch, drawing or building changes before you send, the reference is marked **out of date**. The Agent confirms with you before acting on it; select the current elements again to replace it.
+
+### Agent and Quick question in their own windows
+
+- The **Open in its own window** button in the Agent panel's header moves the Agent to a separate window, for example on a second screen. The Agent is in one place at a time: the main window then shows **Show the Agent window**. Close the Agent window to bring the panel back to the main window; an unsent draft comes along. If something cannot be carried (for example text typed outside the message box or an unsaved rule), the panel lists it and offers **Move anyway** or **Stay here**.
+- **Quick question** can also move out: choose **Open Quick question in its own window**. Its window shows its own state and the Agent's (for example **Agent · Needs you**) and **Show the Agent** when something waits for you.
+- On a smaller screen the side panel's message area stays small; move the Agent to its own window for more room.
+
+
+### Project conversations and memory
+
+- Project conversations are kept. Open **Project conversations** to read an earlier one (**Full transcript**), or choose **Continue previous work** after reopening the project.
+- **Last progress** summarises the latest work: the last goal, what is done, exports, open questions, unconfirmed assumptions, pending approvals and a suggested next step.
+- The Agent can propose project memories (client preferences, decisions and reasons, constraints, style, regulation context). A card asks **Save these project memories?**; only entries you confirm guide later conversations. Review, add or delete them under **Project memory** in **Project settings**.
 
 ### Arrange the workspace
 
@@ -170,31 +205,31 @@ To give the centre more room, collapse the stage list with the button beside **S
 
 | Stage | What to ask and check |
 | --- | --- |
-| Sketch | Inventory versions, find missing dimensions, calibrate against known site dimensions; confirm assumptions and the chosen sketch. |
-| CAD | Draft millimetre-scale layers and dimensions, export DWG/DXF and PDF, compare against sketch; review inferred dimensions and layer names. |
-| Model | Read the paired Revit or SketchUp model, report the architect's intervening edits, propose a versioned change; approve each write only after checking revision and affected elements. In SketchUp a batch is one undo step and is undone completely on any failure. |
+| Sketch | Inventory versions, find missing dimensions, calibrate against known site dimensions; confirm assumptions and the chosen sketch. Before a building proposal, the Agent states what it read on each sketch page, and the proposal card lists the images it was given. |
+| CAD | Draft millimetre-scale layers and dimensions, export DWG/DXF and PDF, compare against sketch; review inferred dimensions and layer names. Ask for a drawing set to approve, or for a regulation check. |
+| Model | Describe a building or work from a photo, adjust parameters, compare variants, go back to an earlier revision (section 6). Read the paired Revit or SketchUp model, report the architect's intervening edits, propose a versioned change or push a level; approve each write only after checking revision and affected elements. In SketchUp a batch is one undo step and is undone completely on any failure. |
 | Sheets | List required sheets, export and check every sheet for overlaps, text outside the frame, and Simplified characters; review title blocks and numbering. |
 | Quantities and cost | Request quantities with source references, independent recomputation and a difference report; check each unit-price source and flagged AI estimates. |
 | Render | State what must stay, site conditions, and design freedom; compare the generated view and alignment score. |
 | Lighting | Read the plan and fixture schedule, review positions and editable regions, compare schemes. |
 
-Sketch, CAD, Model, and Quantities currently show guidance rather than dedicated editing panels. The Agent can work in its project workspace; Revit and SketchUp work needs a paired plug-in (pair it in the Model stage) and explicit approvals. CAD export and cost conclusions require architect review.
+Sketch, CAD and Model have their own work areas; Quantities and cost currently shows guidance only. The Agent can work in its project workspace; Revit and SketchUp work needs a paired plug-in (pair it under **Connect Revit / SketchUp and import** in the Model stage) and explicit approvals. CAD export and cost conclusions require architect review.
 
 <a id="section-3"></a>
 
 ## 3. Choose an Agent engine: Codex, Claude Code or Pi
 
-The project Agent can run on one of three engines. All three use the same Archigent tools (project files, sketch and CAD tools, ArchiLAW, Revit and SketchUp), the same approval cards and the same project rules. They differ in which accounts they can use, how they are installed and how they are protected.
+The project Agent can run on one of three engines. All three use the same Archigent tools (project files, sketch and CAD tools, ArchiLAW, Revit and SketchUp), the same approval cards and the same project rules. All three can run scripts and create, edit or rename workspace files inside the same operating-system sandbox: Codex with its own tools, Claude Code and Pi with the Archigent tools workspace_run and workspace_write. They differ in which accounts they can use, how they are installed and how they are protected.
 
-|  | Codex (default | Claude Code | Pi |
+|  | Codex (default) | Claude Code | Pi |
 | --- | --- | --- | --- |
 | Accounts | ChatGPT plan, OpenAI API key, OpenAI-compatible endpoint with the Responses API | Your own Claude subscription, or Claude Console (API billing) | ChatGPT plan, OpenAI, Anthropic (Claude models, API billing), Google Gemini, xAI, Kimi, OpenRouter, compatible endpoint |
 | Installation | Downloaded and verified automatically on first start | You install the official Claude Code yourself (version 2.1.319 or later in 2.1) | Downloaded and verified automatically on first use (about 25 MB) |
-| Tools | Archigent tools, plus its own commands and file edits in a sandbox, each approved by you | Archigent tools only; its own terminal, file and web tools are turned off | Archigent tools only |
+| Tools | Archigent tools, plus its own commands and file edits in its sandbox, without a card; a command outside the sandbox always asks | Archigent tools, including workspace_run (scripts) and workspace_write (create, replace or rename files) in the Codex sandbox, without a card; its own terminal, file and web tools are turned off | Archigent tools, including workspace_run and workspace_write in the Codex sandbox, without a card |
 | Protection | Operating-system sandbox, no network for commands | Restricted tool set; no operating-system sandbox | Runs inside the same sandbox as Codex |
 | macOS | Yes | Preview | Yes |
 | Windows | Yes; full protection after the one-time security setup | Not available yet | Only after the one-time security setup |
-| Models | From your account after start | sonnet (default), opus, fable | A fixed list per provider, chosen in Settings |
+| Models | Checked with your account after start | sonnet (default), opus, fable; after the first turn each shows the model it resolves to | A fixed list per provider, chosen in Settings |
 
 Which one to use: start with **Codex** if you have a ChatGPT Plus or Pro plan or an OpenAI key. Use **Claude Code** if you have a personal Claude subscription and work on a Mac; it is a preview (see below). Use **Pi** for an Anthropic, Gemini, xAI, Kimi or OpenRouter API key. A Claude subscription is used only through Claude Code; Pi with Anthropic is billed per API use. GitHub Copilot is not available.
 
@@ -263,6 +298,7 @@ Codex runs on Windows after you either complete the one-time security setup or a
 | The Agent does not start after choosing Anthropic, Gemini, xAI, Kimi or OpenRouter | These providers work only with Pi; switch the engine to Pi. |
 | Claude Code shows **Not signed in** or **A personal Claude subscription sign-in is required** | Sign in again under Accounts & API with a personal subscription, or choose Claude Console for API billing. |
 | The model list is empty | Models are listed after the Agent starts. |
+| A model is listed but cannot be chosen | It is marked **On your account, needs an Archigent update**: this version's engine does not support it yet. Choose another model. |
 | An older conversation shows a notice about earlier tools | Start a new conversation to use the tools added since then. |
 
 <a id="section-4"></a>
@@ -271,11 +307,20 @@ Codex runs on Windows after you either complete the one-time security setup or a
 
 An approval card shows the proposed command, file change, external lookup, or model action. Read its exact arguments and affected files, then choose **Approve** or **Decline**. Decline and ask for a narrower action if anything is unclear. An ArchiLAW lookup shows its query or document ID. A Revit code run must show the full C# source and hash. Broad permission grants cannot be accepted through a single action card. Do not approve sending client names, contact details, or case details to an external service.
 
-In **Project rules**, add, edit, or remove short directives; save edits to existing rules. An Agent-proposed rule needs your approval before it is stored. Use the **Settings** button at the top of the Agent panel (beside the project name) for **Project settings**: optional design standard, family library path, and title-block rectangle. Title-block values are percentages of a sheet. The default is masked drawing sends. **Send drawings unmasked** is a project choice recorded with every send; review the outgoing pages separately even when it is enabled.
+A card you have not decided on can end by itself. It then says why: **The Agent turn ended before you decided** or **The Agent stopped waiting for this request before you decided**. Nothing was run or changed; ask the Agent to request it again.
 
-![Project settings (Settings button at the top of the Agent panel)](../../archigent/images/07-project-settings.png)
+In **Project rules**, add, edit, or remove short directives; save edits to existing rules. An Agent-proposed rule needs your approval before it is stored. Open **Tools and settings**, then **Project settings**, for:
 
-*Project settings (Settings button at the top of the Agent panel)*
+- **Rename**, the optional **Design standard**, **Family library path (optional)**, **Length units** and the **Estimated cost rate per m²** used by the variant comparison (leave it blank to show no cost).
+- **Title-block region**, as percentages of the sheet width and height.
+- **Image masking (privacy)**: one setting per project, off by default for new and existing projects. When off, attached reference images and 3D captures go to the Agent as they are. When on, images are checked and masked before the Agent sees them (title blocks on drawings, people and number plates on photos). After changing it, stop and restart the project's Agent. Each change and each send is recorded in the local audit file. If you turn masking on and then continue an earlier conversation, images sent unmasked in that conversation may be sent again.
+- **Project memory**, **Project backup** (**Save backup ZIP** saves project files, conversations and database records, without Codex runtime files), **Code books** and the **Office library**.
+
+File paths on your computer are masked as `[path]` in content read from Revit, SketchUp, CAD and IFC files and in Sheet check results sent to the Agent.
+
+![Project settings](../../archigent/images/07-project-settings.png)
+
+*Project settings*
 
 <a id="section-5"></a>
 
@@ -321,6 +366,14 @@ In **Project rules**, add, edit, or remove short directives; save edits to exist
 
 By default the result preserves the structure of your render and transfers the lighting from the AI image (**Settings > Images & drawings > Lighting > Output: Lighting transfer**). If the model changed the space too much to match your render, the result is rejected and your render is unchanged; generate again. The other option, *AI image*, shows the model's image as is and warns when the space changed.
 
+Keep the light to the plan's fixtures:
+
+1. With the render loaded, select **Calibrate** (also offered on a result). Under **Calibrate fixture light regions**, drag each suggested box onto the surface its plan fixture lights and drag a corner to resize it.
+2. If the view looks through glazing into an interior, mark each opening with **Add glazing opening**, or choose **No interior visible**. A scheme cannot be sent until this is confirmed.
+3. Select **Confirm regions**. Generated light is then limited to the regions of enabled fixtures. Remove painted region edits first; the two cannot be combined.
+4. A result with a missing light, or light outside those regions, is marked **This result does not match the lighting plan** and is shown as a preview only. Select **Regenerate** to try again. Without calibration, the panel says light positions cannot be guaranteed to match the plan.
+
+
 Compare lighting schemes:
 1. After the crop is confirmed and the camera is aimed, the fixtures in view are placed on the plan automatically. The panel shows how many; labels whose fixture variant is unclear are counted so you can add them yourself.
 2. In the **Plan** tab, choose **Fixtures** to move, add (pick the code first), disable or delete markers. Changing the view moves the automatic markers until you edit one.
@@ -345,7 +398,7 @@ blocks; decline if a view exposes private drawing information. PDFs cannot be se
 or facade tools. If a source changes while you review, request a new review. Declining makes no
 provider request and saves no result.
 
-Results appear under `renders/` or `facade/` with an alignment score. At 0.35 or above the level is
+The chat shows the saved result's thumbnail with **Open the Render stage**; the image is in the Render stage's Timeline. Results appear under `renders/` or `facade/` with an alignment score. At 0.35 or above the level is
 `valid`; 0.25 to below 0.35 means `check` (check the massing); below 0.25 means `changed` (massing
 changed), and the saved filename includes `massing-changed`. Review the building geometry before
 using the image. Lighting is not an Agent tool: its UI needs plan crops and a camera drawn on the plan.
@@ -372,11 +425,104 @@ For regulation research, enter the administrator's HTTPS MCP URL under **Setting
 
 *Settings > Integrations & security: ArchiLAW connection*
 
-For a viewport image, install the matching Revit or SketchUp companion, open **Capture from Revit / SketchUp > Connect companion**, and enter the local endpoint and temporary token in the companion. Capture the current view in the host app. In Archigent, inspect the thumbnail and choose **Use in canvas** or **Discard**; capture never replaces the canvas automatically. Keep the pairing token out of screenshots. Revit model pairing for Agent actions is separate from viewport capture. An administrator must install the Revit 2025/2026 add-in and pair the selected project. Revit writes save a version and use a ledger of Agent-created elements; architect edits must be reported before another write. The bridge has not yet been verified in Revit on Windows.
+**Regulation checks:** the header and the Agent panel show **Regulation checks: on** or **Regulation checks: off** for the project; select it to switch. When it is off, the Agent does not check regulations unless you ask (for example "check regulations"). **Check regulations now** starts a check in the CAD stage. The results appear in the CAD stage under **Regulation checklist**, with citations; **Export checklist report** saves them as a report. The checklist is advisory: geometric estimates are not approved statutory quantities, and the architect decides applicability and compliance.
+
+For a viewport image, install the matching Revit or SketchUp companion, open **Capture from Revit / SketchUp > Connect companion**, and enter the local endpoint and temporary token in the companion. Capture the current view in the host app. In Archigent, inspect the thumbnail and choose **Use in canvas** or **Discard**; capture never replaces the canvas automatically. Keep the pairing token out of screenshots. Revit model pairing for Agent actions is separate from viewport capture. An administrator must install the Revit 2025/2026 add-in and pair the selected project. Revit writes save a version and use a ledger of Agent-created elements; architect edits must be reported before another write. The bridge has not yet been verified in Revit on Windows. See [companion setup](integrations/README.md) and [the Revit protocol](test/manual/revit-bridge.md).
 
 ![Model stage: Revit and SketchUp model bridges before pairing. After you pair, the endpoint and token appear here; keep them out of screenshots.](../../archigent/images/11-model-pairing.png)
 
 *Model stage: Revit and SketchUp model bridges before pairing. After you pair, the endpoint and token appear here; keep them out of screenshots.*
+
+**The paired SketchUp folder.** While SketchUp is paired, the Archigent bridge in SketchUp keeps the project's output
+folder open, so that every export copy comes from that folder and nowhere else.
+
+- **Windows:** while SketchUp is paired, Windows will not let you rename or move this project folder. File Explorer only
+  says it is in use by another program; that program is SketchUp, holding it for the Archigent bridge. Unpair first:
+  **Extensions > Archigent > Disconnect Archigent model bridge**, or quit SketchUp.
+- If a sync client (OneDrive, Dropbox, Google Drive) is holding the folder when you pair, SketchUp refuses the pairing
+  and names the folder. Wait for the sync to finish or pause the sync client, then choose **Connect to Archigent** again.
+- **macOS:** the folder is not locked. If it is renamed, moved or replaced while paired, export copies stop (listed as
+  not copied) until you pair SketchUp again.
+
+### Import CAD, DWG and IFC references
+
+In the **CAD** stage, **Import DWG / DXF / IFC** brings in a reference drawing or model before a building revision exists:
+
+- **DWG** up to 10 MB (AutoCAD R12 to 2018 and later) is converted on this computer; nothing is uploaded. **DXF** (ASCII) and **IFC** up to 25 MB each.
+- For DWG and DXF, choose the drawing units and whether it is a 2D plan or 3D geometry; IFC carries its own units and is always 3D.
+- The original file stays in the project's private folder; **Download source** returns it unchanged.
+- An IFC file with syntax errors is not imported directly. Choose **Import anyway (geometry may be wrong)** only if you accept that; the Agent is warned the same way.
+
+What the Agent can read, on a page you approve each time:
+
+- **DWG and DXF:** lines, polylines with arcs, circles, hatches, dimensions with their text, text and notes, attributes, tables, and blocks with their real names (dynamic blocks under their definition name, mirrored blocks included), on their real layers. The Agent uses layer names, block names and text to tell walls, doors, windows, columns, rooms and notes apart, and says when it is guessing.
+- **IFC:** each element with its class (IfcWall, IfcDoor, IfcSpace, ...), name, storey, and property sets, plus its 3D shape.
+- **Title blocks** are recognised and held back. If the Agent needs the sheet title, number or scale, it asks and gives a reason on the approval card; you decide.
+- Phone numbers, ID numbers and email addresses in text are masked. Dimensions, levels, scales, lot numbers and sheet numbers are kept, because the work needs them.
+- AutoCAD fields (automatic text such as a sheet number) and some table cells may be missing from DWG. 3D solids (ACIS) cannot be read here; open such files in SketchUp.
+
+Paired SketchUp and Revit models work the same way. Besides geometry, the Agent can read a page of what the model says: in SketchUp, nested groups and components with their names, tags and tag folders, materials, IFC classifications, text labels, dimensions and section planes, for every group and component of a large model; in Revit, every element with its category, family, type, level and parameters, plus rooms with their numbers and areas, room tags, text notes, tags, dimensions, grids and levels. Revit elements can also be read by category, and schedules can be read. Each page is shown for approval before it is sent. Update the plug-ins after an upgrade: close SketchUp and Revit, choose **Install plug-ins** in Settings, then reopen them. Without this version's plug-ins, these pages, schedules and the 3D push are unavailable.
+
+### Export CAD drawings
+
+In the **CAD** stage, choose the **AutoCAD file version** and select **Export DXF, DWG, SVG and PDF**; a DWG is written beside each DXF in the **CAD output folder**. Choose **2013** for AutoCAD 2013–2017, including LT 2016. The version applies to 2D drawings and 3D DWG; the 3D DXF always uses the 2000 format. AutoCAD warns that the DWG was not saved by Autodesk software. Choose "Continue opening DWG file".
+
+- **A drawing set from the Agent:** ask the Agent to compose the drawing set from the current building revision. Its approval card lists the revision, scale, title block, sheets and any issues that block export. After you approve, the CAD stage shows **Approved drawing set** with **Export this drawing set**, which exports exactly that set. If the building, units or title block change after approval, ask the Agent to propose the drawings again.
+- **Earlier revisions:** the CAD stage keeps the revision you chose and marks it **Earlier revision. The latest is revision N.** Select the latest revision to export. From the Model stage, **View drawings** opens the drawings of the revision shown there.
+- **Free forms on sheets:** every part of a free form is drawn on plans, elevations, sections and the roof sheet. A form that is on no sheet of the set is named with the reason. The first time the CAD stage opens for a building with forms, the model is built first so the cuts can be drawn; this usually takes a few seconds and longer for a complex form. Wait before assuming the sheets are empty.
+
+### Build and export the 3D model
+
+Once the project has a building file (from a sketch reading, a CAD import, a description or a photo), the **Model** stage starts with **Model**: a solid model built on this computer from the latest revision of the building file. The building file stays the source of truth; the model, the drawings and every export follow it. The pairing panels for Revit and SketchUp are below it, under **Connect Revit / SketchUp and import**.
+
+![The Model stage: 3D preview, parameters and exports (synthetic sample project)](../../archigent/images/17-model-stage.png)
+
+
+- **3D preview:** drag to orbit, scroll to zoom. Walls are mitred at corners, doors and windows are cut through, slabs follow the rooms and run under the exterior walls to their outer faces, stairs rise between levels (with a landing between runs), and roofs can be flat with a parapet, gable, hip or shed; under gable and shed roofs the exterior walls are filled up to the roof. If this computer cannot use WebGL, the preview says so, and the parameters and exports still work.
+- **View controls:** axonometric, plan and the four elevations, **Orthographic** or **Perspective**, **Zoom to fit**, **Single** or **Quad** view, **Display style** (**Solid**, **Wireframe**, **Hidden line**, **White model**), **Section** (horizontal plane, along X or Y, or a section box), **Floor explode** and the storeys to show. **Dimensions** (orthographic views only), **Measure** and **Model metrics** (floor areas, height, volume and, with site values from the Sketch stage, building coverage and floor area ratio) help you check the model. **Save as default view** keeps the camera; under **More**, **Open 3D view in a window** opens the preview in its own window.
+- **Parameters:** change storey heights (the levels above move with them), wall thickness by kind, roof slope or parapet height, and grid positions. Walls and columns placed on grids move with their grid. **Apply** saves a new revision of the building file; the preview and the exports follow it. The Agent can propose the same kinds of change; you approve them as usual.
+- **Free forms:** freer shapes the Agent makes (shown as **Forms**) come with their own parameters, each with a slider and a field; releasing a change saves a new revision. Forms are sliced into storey slabs and plans, and **Form storey areas** lists their area per storey.
+- **Export** the current revision (while you preview an earlier revision or a variant, **Return to the current revision to export**):
+  - **IFC** for Revit and ArchiCAD: walls, columns and slabs arrive as editable elements, with doors, windows and slab openings as openings.
+  - **STEP** for exact solids in Rhino, SolidWorks or Fusion.
+  - **Rhino .3dm** is faceted: surfaces are flat triangles. For exact NURBS in Rhino, use STEP.
+  - **DWG 3D** and **DXF 3D** contain faces on layers, not editable 3DSOLID. For editable elements use IFC (Revit, ArchiCAD) or STEP. The 2D drawing sets from the CAD stage are unchanged.
+  - **GLB** for viewers, the web and rendering; **STL** for 3D printing.
+- **View drawings** opens the CAD stage on the revision shown.
+
+#### Build from a description or a photo
+
+- **From a description:** with no sketch or CAD drawing, the empty Model stage offers **Ask the Agent to create it from a description**. It puts an example description in the message box; edit it to describe your building, then send. The Agent builds the model, the 3D preview appears here, and you can ask for changes in the same way. You approve each building proposal as usual.
+- **From a photo:** in the Sketch stage, import the photo with **Import PDF, scan or photo**. Open **Photo geometry** under **Manual adjustments**, mark at least three lines in **Direction A** and **Direction B**, mark the **Known edge** with its **Side** and **Length (mm)** (Direction A follows the known edge), click points around the building for the **Silhouette**, and choose **Save geometry**. Then ask the Agent to estimate the form from the photo. If **Image masking (privacy)** is on, confirm the **Photo privacy check** first. In the Model stage, choose the photo under **Photo** to overlay it on the model in a single perspective view, set its **Opacity**, and compare. If the automatic fit is off, align the view by hand, select the form, and choose **Keep this view**.
+
+#### Revision history
+
+Every **Apply**, approved Agent change and form edit saves a new revision; the chip beside the preview shows the current one.
+
+1. Open **Revision history**. Each revision shows its number, author (Architect or Agent) and time.
+2. Select **Preview** to see an earlier revision, read only. **Back to the current revision** leaves the preview.
+3. Select **Go back to this revision**. The confirmation lists what changes from the current revision. **Go back to revision N** saves a new revision with the same content; no revision is deleted.
+4. SketchUp and Revit pushes and drawing sets made from later revisions are marked **Out of date**. Nothing is pushed or exported again automatically; do that when you are ready.
+
+
+#### Design variants
+
+Ask the Agent to propose design variants (for example two or three options for the same brief). The Model stage then shows **Variants**:
+
+- The **Variant comparison** table lists total floor area, floor area per storey, building height, storeys, footprint area, building coverage, floor area ratio, warnings and, if an **Estimated cost rate per m²** is set in Project settings, a cost estimate. Coverage and floor area ratio need the site area. The figures are estimates for comparison; no statutory exclusions are applied.
+- **Preview variant** shows a variant in the 3D preview, read only.
+- **Choose this one** puts a request to adopt it in the message box; send it. The approval card **Choose variant** shows the changes from the current revision and the comparison figures; after you approve, it is saved as a new revision. **Discard variant** and **Discard set** remove what you do not need.
+
+
+#### Capture the view as a sketch
+
+In the 3D preview, set up the view and select **Capture this view as a sketch**. The captured view is attached to a prepared message that asks the Agent to draw it as an architectural design sketch, keeping the massing, proportions and view. Edit the message if needed and send it. This uses the render tool, so it needs a Gemini or OpenAI key and your approval of the paid request.
+
+#### Push to SketchUp and Revit
+
+Ask the Agent to push a level. SketchUp receives groups named by element and tagged by level and kind. Revit receives floors (with slab openings), roofs (a flat roof's parapet as walls), columns and rooms; have the Agent draw that level's walls first so the rooms are enclosed, and it will ask you to choose the matching Revit floor, roof, column and wall types. Every push needs your approval and replaces the previous push of that level. A Revit gable roof needs a rectangular outline; if the ridge is off centre, Revit centres it and you are asked to check it. Redrawing doors and windows, creating rooms and longer pushes in Revit, which were refused or timed out in earlier versions, now complete. Pushes need this version's plug-ins.
+
+Revit stairs: via IFC for now. Not yet built in this version: wall layers and materials, curved walls.
 
 ### Capture a viewport image
 
@@ -424,20 +570,24 @@ If **Start Agent** fails, check the selected Agent provider and sign-in status, 
 
 When something goes wrong during testing, report it from inside Archigent. The development team fixes problems from these reports:
 
-1. Open **Settings** in the header and select the **Integrations & security** category. **Report a problem** is at the top.
+1. Select **Report a problem** in the header, or choose **Help > Report a Problem** in the menu bar. The same form is also at the top of **Settings > Integrations & security**.
 2. Write what happened, the steps you took, and what you expected to see. For example: "In the Sketch stage, the Agent never answered after I chose Start."
-3. Select **Preview** and check the content to be sent.
-4. When it looks right, select **Send**. The app shows a report number; quote it if you add details later.
+3. To show what you see, select **Capture the Archigent window** (the report window hides while the picture is taken) or **Choose an image…** for a PNG or JPEG, such as a screenshot of SketchUp or Revit. Select **Remove screenshot** to leave it out.
+4. Select **Preview** and check the content to be sent, including the picture.
+5. When it looks right, select **Send**. The app shows a report number; quote it if you add details later.
 
 ![Report a problem: the preview shows the phone number masked as [phone]](../../archigent/images/16-report-problem.png)
 
 *Report a problem: the preview shows the phone number masked as [phone]*
 
-A report contains only your description plus the Archigent and plug-in versions, the operating system, the screen you were on (for example the Sketch stage, without the project name), and the categories and times of recent log entries. Drawings, project content, Agent conversations and keys are never attached. Phone numbers, emails, ID numbers, file paths and keys are masked automatically, but names cannot be detected, so do not write the names of owners or other people.
+A screenshot is sent as it is, without masking. Check that it shows nothing that should not be sent, such as an owner's name or address. The development team keeps it for 3 months, then it is deleted automatically.
+
+A report contains only your description, a screenshot if you add one, and the Archigent and plug-in versions, the operating system, the screen you were on (for example the Sketch stage, without the project name), and the categories and times of recent log entries. Drawings, project content, Agent conversations and keys are never added automatically. Phone numbers, emails, ID numbers, file paths and keys are masked automatically, but names cannot be detected, so do not write the names of owners or other people.
 
 Recent log entries are kept only while Archigent stays open, so report before you quit the app. If the report server cannot be reached, check your network and select **Send** again; a preview is kept for 15 minutes.
 
 ### Security
 
 - Never send API keys, viewport pairing tokens, or captured model-file paths in screenshots, chat messages, issue reports, or email.
-- If you also send a screenshot, keep credentials, pairing tokens, client names and private drawings out of it.
+- Keep credentials, pairing tokens, client names and private drawings out of any screenshot you attach to a report or send another way.
+- **What the Agent can see on macOS**: the Agent's commands (Codex, Claude Code and Pi) run in a sandbox that reads only the project's workspace, the app's own files and the system files the tools need. They cannot open, read or list anything else: your home folder, other users' folders, external and network disks, shared temporary folders and other apps. One limit remains, accepted on 2026-11-24: a command that already knows or guesses the exact path of a folder can learn that the folder exists and see its size, last-modified time and owner. It cannot see the names of the files inside or open them. Files outside the workspace stay hidden, including whether they exist. For example, guessing a client-named folder under Documents reveals only that such a folder exists. The same applies to folders outside your home folder.
